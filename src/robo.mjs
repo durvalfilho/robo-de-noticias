@@ -21,7 +21,10 @@ export async function rodada({ feeds, config, anterior, estado }, { buscar = fet
   const visitas = {}, fontes = [], recebidas = [];
   respostas.forEach((r, i) => {
     const feed = ativos[i], ok = r.status === 'fulfilled';
-    fontes.push({ nome: feed.nome, categoria: feed.categoria, ok });
+    // Guarda desde quando a fonte não responde, para a tela separar uma falha rápida de um site parado.
+    const antes = anterior?.fontes?.find((f) => f.nome === feed.nome);
+    const foraDesde = ok ? undefined : antes?.foraDesde ?? new Date(agora).toISOString();
+    fontes.push({ nome: feed.nome, categoria: feed.categoria, ok, ...(foraDesde && { foraDesde }) });
     if (ok) {
       visitas[feed.url] = r.value.visita;
       recebidas.push(...r.value.noticias.filter((n) => aceitar(n, feed)));

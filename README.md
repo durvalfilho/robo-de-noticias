@@ -49,7 +49,7 @@ feeds.json → busca → filtro → junção sem repetir → tradução → tela
 
 - **Economia:** pergunta a cada site se algo mudou e só baixa quando mudou.
 - **Sem repetição:** o link identifica a notícia, e títulos muito parecidos de sites diferentes contam como um.
-- **Falhas isoladas:** se um site cai, os outros seguem. Se todos caem, as notícias anteriores ficam.
+- **Falhas isoladas:** se um site cai, os outros seguem. Se todos caem, as notícias anteriores ficam. A tela avisa quando uma fonte passa mais de um dia sem responder.
 - **Segurança:** nada que vem de um feed é tratado como HTML na tela.
 
 ## Publicar de graça

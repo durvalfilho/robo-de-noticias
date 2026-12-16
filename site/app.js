@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const POR_PAGINA = 30, A_CADA = 10 * 60_000;
+const POR_PAGINA = 30, A_CADA = 10 * 60_000, UM_DIA = 86_400_000;
 const simples = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
@@ -82,8 +82,8 @@ async function carregar() {
     dados = await resposta.json();
     preencher('fonte', dados.noticias.map((n) => n.fonte));
     preencher('categoria', dados.noticias.map((n) => n.categoria));
-    const fora = dados.fontes.filter((f) => !f.ok).map((f) => f.nome);
-    $('situacao').textContent = `${plural(dados.noticias.length, 'notícia', 'notícias')}. Atualizado ${quando(dados.atualizadoEm)}.${fora.length ? ` Sem resposta agora: ${fora.join(', ')}.` : ''}`;
+    const fora = dados.fontes.filter((f) => f.foraDesde && Date.now() - Date.parse(f.foraDesde) > UM_DIA).map((f) => f.nome);
+    $('situacao').textContent = `${plural(dados.noticias.length, 'notícia', 'notícias')}. Atualizado ${quando(dados.atualizadoEm)}.${fora.length ? ` Sem resposta há mais de um dia: ${fora.join(', ')}.` : ''}`;
     desenhar();
   } catch {
     $('situacao').textContent = 'Não consegui carregar as notícias. Verifique a conexão e recarregue a página.';

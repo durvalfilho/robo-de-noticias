@@ -31,6 +31,18 @@ test('só usa a marca de visita se ainda tem as notícias daquela fonte', async 
   assert.deepEqual(vistos, ['"1"', undefined]);
 });
 
+test('guarda desde quando a fonte está fora e limpa quando ela volta', async () => {
+  const feeds = [boa, caiu], umaHora = 3_600_000;
+  const primeira = await rodada({ feeds, config }, opcoes);
+  const desde = (r) => r.edicao.fontes.map((f) => f.foraDesde);
+  assert.deepEqual(desde(primeira), [undefined, '2026-12-15T12:00:00.000Z']);
+  const segunda = await rodada({ feeds, config, anterior: primeira.edicao }, { ...opcoes, agora: agora + umaHora });
+  assert.deepEqual(desde(segunda), [undefined, '2026-12-15T12:00:00.000Z']);
+  const voltou = async () => new Response(exemplo('rss.xml'));
+  const terceira = await rodada({ feeds, config, anterior: segunda.edicao }, { ...opcoes, agora: agora + 2 * umaHora, buscar: voltou });
+  assert.deepEqual(desde(terceira), [undefined, undefined]);
+});
+
 test('se todos caírem, avisa em vez de apagar o que havia', async () => {
   await assert.rejects(rodada({ feeds: [caiu], config }, opcoes), /foram mantidas/);
 });
