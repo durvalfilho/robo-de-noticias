@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Jornal Fictício</title><link>https://exemplo.test/</link>
+<item><title><![CDATA[Biblioteca nova & gratuita para Python]]></title><link>https://exemplo.test/python?utm_source=rss&amp;id=7#topo</link><pubDate>Mon, 14 Dec 2026 10:00:00 GMT</pubDate>
+<description><![CDATA[<p>Roda em <b>qualquer sistema</b>.</p><script>alert(1)</script>]]></description><media:content url="https://exemplo.test/foto.jpg" medium="image"><title>Legenda da foto</title></media:content></item>
+<item><title>Sem data</title><link>https://exemplo.test/sem-data</link></item>
+<item><title>Link perigoso</title><link>javascript:alert(1)</link><pubDate>Mon, 14 Dec 2026 10:00:00 GMT</pubDate></item>
+</channel></rss>

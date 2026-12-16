@@ -1,0 +1,46 @@
+# De hora em hora: coleta as notícias e publica o site no GitHub Pages, sem criar commits.
+name: Notícias
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      # Recupera as notícias e traduções da rodada anterior.
+      - uses: actions/cache@v4
+        with:
+          path: dados
+          key: dados-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dados-
+      - run: npm run coletar
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+      - run: npm run site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publico
+      - id: publicacao
+        uses: actions/deploy-pages@v4

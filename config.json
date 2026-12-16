@@ -1,0 +1,9 @@
+{
+  "intervaloEmMinutos": 60,
+  "tempoLimiteEmSegundos": 10,
+  "diasGuardados": 30,
+  "maximoDeNoticias": 300,
+  "maximoPorFonte": 50,
+  "maximoEmOutrosIdiomas": 40,
+  "traducao": { "porRodada": 10, "porDia": 30 }
+}

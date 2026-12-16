@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Notícias de programação em português, atualizadas de hora em hora.">
+  <title>Notícias de programação</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="alternate" type="application/rss+xml" title="Notícias de programação" href="feed.xml">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Notícias de programação</h1>
+    <p id="situacao" role="status">Carregando…</p>
+  </header>
+  <div class="filtros">
+    <label class="busca"><span>Buscar</span><input id="busca" type="search" placeholder="ex.: Python, Linux, IA" autocomplete="off"></label>
+    <label><span>Fonte</span><select id="fonte"><option value="">Todas</option></select></label>
+    <label><span>Categoria</span><select id="categoria"><option value="">Todas</option></select></label>
+    <label><span>Idioma</span><select id="idioma"><option value="">Todos</option><option value="pt">Só português</option><option value="outro">Só inglês</option></select></label>
+  </div>
+  <div class="acoes">
+    <button id="atualizar" type="button" hidden>Atualizar agora</button>
+    <button id="traduzir" type="button" hidden>Traduzir as em inglês</button>
+    <a href="feed.xml">Assinar por RSS</a>
+  </div>
+  <main><ol id="lista"></ol><p id="vazio" hidden></p><button id="mais" type="button" hidden>Mostrar mais</button></main>
+  <footer>As notícias pertencem aos sites de origem. Aqui ficam só o título, um trecho curto e o link.</footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "robo-de-noticias",
+  "version": "2.0.0",
+  "description": "Notícias de programação em português, reunidas por RSS de hora em hora.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/servidor.mjs",
+    "coletar": "node src/coletar.mjs",
+    "site": "node src/montar-site.mjs",
+    "test": "node --test"
+  },
+  "dependencies": { "sax": "1.6.1" }
+}

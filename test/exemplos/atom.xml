@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Revista Fictícia</title><link href="https://exemplo.test/"/>
+<entry><title type="html">Nova vers&amp;#227;o do editor</title><link rel="self" href="https://exemplo.test/api/1"/><link rel="alternate" href="/editor"/><published>2026-12-14T12:00:00Z</published><content type="html">&lt;img src="http://exemplo.test/insegura.png"&gt;&lt;p&gt;Mais r&amp;#225;pido.&lt;/p&gt;</content></entry>
+</feed>
