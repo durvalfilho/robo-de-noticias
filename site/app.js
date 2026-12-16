@@ -1,3 +1,5 @@
+import { alternar, estaSalva, lerSalvas } from './salvas.js';
+
 const $ = (id) => document.getElementById(id);
 const POR_PAGINA = 30, A_CADA = 10 * 60_000;
 const simples = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -5,6 +7,9 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 let dados = { noticias: [], fontes: [] }, mostrar = POR_PAGINA, traducoes = {};
 try { traducoes = JSON.parse(localStorage.getItem('traducoes')) ?? {}; } catch { /* navegação privada */ }
+
+let salvas = [];
+try { salvas = lerSalvas(localStorage.getItem('salvas')); } catch { /* navegação privada */ }
 
 function quando(iso) {
   const minutos = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
@@ -35,6 +40,19 @@ function cartao(n) {
     info.append(criar('span', traduzida ? 'tradução automática' : 'em inglês'));
     info.append(externo('ler em português', `https://translate.google.com/translate?sl=${encodeURIComponent(n.idioma)}&tl=pt&u=${encodeURIComponent(n.link)}`));
   }
+  const salvar = criar('button', estaSalva(salvas, n) ? 'Salva' : 'Salvar', { type: 'button' });
+  salvar.setAttribute('aria-pressed', estaSalva(salvas, n));
+  salvar.setAttribute('aria-label', `Salvar para ler depois: ${titulo}`);
+  salvar.addEventListener('click', () => {
+    salvas = alternar(salvas, n);
+    try { localStorage.setItem('salvas', JSON.stringify(salvas)); } catch { /* sem espaço ou navegação privada */ }
+    const vendoSalvas = $('ver-salvas').getAttribute('aria-pressed') === 'true';
+    if (vendoSalvas) { desenhar(); $('ver-salvas').focus(); return; }
+    salvar.textContent = estaSalva(salvas, n) ? 'Salva' : 'Salvar';
+    salvar.setAttribute('aria-pressed', estaSalva(salvas, n));
+    contarSalvas();
+  });
+  info.append(salvar);
   corpo.append(h2);
   if (resumo) corpo.append(criar('p', resumo));
   corpo.append(info);
@@ -51,7 +69,8 @@ function cartao(n) {
 function filtradas() {
   const termos = simples($('busca').value).split(/\s+/).filter(Boolean);
   const { value: fonte } = $('fonte'), { value: categoria } = $('categoria'), { value: idioma } = $('idioma');
-  return dados.noticias.filter((n) => {
+  const origem = $('ver-salvas').getAttribute('aria-pressed') === 'true' ? salvas : dados.noticias;
+  return origem.filter((n) => {
     if ((fonte && n.fonte !== fonte) || (categoria && n.categoria !== categoria)) return false;
     if (idioma && (idioma === 'pt') !== (n.idioma === 'pt')) return false;
     const t = textoDe(n), texto = simples(`${n.titulo} ${n.resumo} ${t.titulo} ${t.resumo} ${n.fonte}`);
@@ -59,12 +78,16 @@ function filtradas() {
   });
 }
 
+const contarSalvas = () => { $('ver-salvas').textContent = `Salvas (${salvas.length})`; };
+
 function desenhar() {
   const lista = filtradas();
+  contarSalvas();
   $('lista').replaceChildren(...lista.slice(0, mostrar).map(cartao));
   $('mais').hidden = lista.length <= mostrar;
   $('vazio').hidden = lista.length > 0;
-  $('vazio').textContent = dados.noticias.length ? 'Nenhuma notícia com esses filtros. Tente outra palavra ou fonte.' : 'Ainda não há notícias. A primeira coleta pode levar alguns segundos.';
+  const vendoSalvas = $('ver-salvas').getAttribute('aria-pressed') === 'true';
+  $('vazio').textContent = vendoSalvas && !salvas.length ? 'Você ainda não salvou nenhuma notícia.' : dados.noticias.length ? 'Nenhuma notícia com esses filtros. Tente outra palavra ou fonte.' : 'Ainda não há notícias. A primeira coleta pode levar alguns segundos.';
   $('traduzir').hidden = !('Translator' in self) || !lista.some((n) => n.idioma !== 'pt' && textoDe(n) === n);
 }
 
@@ -129,6 +152,11 @@ $('traduzir').addEventListener('click', async ({ currentTarget: botao }) => {
 });
 
 for (const id of ['busca', 'fonte', 'categoria', 'idioma']) $(id).addEventListener('input', () => { mostrar = POR_PAGINA; desenhar(); });
+$('ver-salvas').addEventListener('click', ({ currentTarget: botao }) => {
+  botao.setAttribute('aria-pressed', botao.getAttribute('aria-pressed') !== 'true');
+  mostrar = POR_PAGINA;
+  desenhar();
+});
 $('mais').addEventListener('click', () => {
   const primeira = mostrar;
   mostrar += POR_PAGINA;

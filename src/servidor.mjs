@@ -6,7 +6,7 @@ import { RAIZ, lerJson } from './arquivos.mjs';
 import { carregarEnv, sincronizar } from './robo.mjs';
 
 const ARQUIVOS = {
-  '/': ['site/index.html', 'text/html'], '/app.js': ['site/app.js', 'text/javascript'], '/estilo.css': ['site/estilo.css', 'text/css'],
+  '/': ['site/index.html', 'text/html'], '/app.js': ['site/app.js', 'text/javascript'], '/salvas.js': ['site/salvas.js', 'text/javascript'], '/estilo.css': ['site/estilo.css', 'text/css'],
   '/icone.svg': ['site/icone.svg', 'image/svg+xml'], '/noticias.json': ['dados/noticias.json', 'application/json'], '/feed.xml': ['dados/feed.xml', 'application/rss+xml'],
 };
 
