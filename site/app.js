@@ -8,7 +8,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 let dados = { noticias: [], fontes: [] }, mostrar = POR_PAGINA, traducoes = {};
 try { traducoes = JSON.parse(localStorage.getItem('traducoes')) ?? {}; } catch { /* navegação privada */ }
 
-let salvas = [];
+let salvas = [], categoria = '';
 try { salvas = lerSalvas(localStorage.getItem('salvas')); } catch { /* navegação privada */ }
 
 function quando(iso) {
@@ -17,6 +17,14 @@ function quando(iso) {
   if (minutos < 60) return `há ${minutos} min`;
   if (minutos < 1440) return `há ${Math.round(minutos / 60)} h`;
   return new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+}
+// "Hoje", "Ontem" ou a data, no fuso de quem lê.
+function diaDe(iso) {
+  const data = new Date(iso), hoje = new Date(), ontem = new Date();
+  ontem.setDate(hoje.getDate() - 1);
+  if (data.toDateString() === hoje.toDateString()) return 'Hoje';
+  if (data.toDateString() === ontem.toDateString()) return 'Ontem';
+  return data.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (l) => l.toUpperCase());
 }
 const textoDe = (n) => n.traducao ?? traducoes[n.link] ?? n;
 
@@ -30,9 +38,9 @@ const externo = (texto, href) => criar('a', texto, { href, target: '_blank', rel
 
 function cartao(n) {
   const { titulo, resumo } = textoDe(n), traduzida = textoDe(n) !== n;
-  const li = criar('li'), corpo = criar('div'), h2 = criar('h2'), info = criar('p', undefined, { className: 'dados' });
+  const li = criar('li'), corpo = criar('div'), h3 = criar('h3'), info = criar('p', undefined, { className: 'dados' });
   if (n.idioma !== 'pt' && !traduzida) corpo.lang = 'en';
-  h2.append(externo(titulo, n.link));
+  h3.append(externo(titulo, n.link));
   const hora = criar('time', quando(n.publicadaEm), { dateTime: n.publicadaEm, title: new Date(n.publicadaEm).toLocaleString('pt-BR') });
   info.lang = 'pt-BR';
   info.append(criar('b', n.fonte), hora, criar('span', n.categoria));
@@ -53,7 +61,7 @@ function cartao(n) {
     contarSalvas();
   });
   info.append(salvar);
-  corpo.append(h2);
+  corpo.append(h3);
   if (resumo) corpo.append(criar('p', resumo));
   corpo.append(info);
   li.append(corpo);
@@ -68,7 +76,7 @@ function cartao(n) {
 
 function filtradas() {
   const termos = simples($('busca').value).split(/\s+/).filter(Boolean);
-  const { value: fonte } = $('fonte'), { value: categoria } = $('categoria'), { value: idioma } = $('idioma');
+  const { value: fonte } = $('fonte'), { value: idioma } = $('idioma');
   const origem = $('ver-salvas').getAttribute('aria-pressed') === 'true' ? salvas : dados.noticias;
   return origem.filter((n) => {
     if ((fonte && n.fonte !== fonte) || (categoria && n.categoria !== categoria)) return false;
@@ -78,12 +86,30 @@ function filtradas() {
   });
 }
 
+// Agrupa por dia, mantendo a ordem em que as notícias chegam.
+function porDia(noticias) {
+  const dias = new Map();
+  for (const n of noticias) {
+    const dia = diaDe(n.publicadaEm);
+    if (!dias.has(dia)) dias.set(dia, []);
+    dias.get(dia).push(n);
+  }
+  return [...dias].map(([dia, lista]) => {
+    const secao = criar('section', undefined, { className: 'dia' }), ol = criar('ol');
+    ol.append(...lista.map(cartao));
+    secao.append(criar('h2', dia), ol);
+    return secao;
+  });
+}
+
 const contarSalvas = () => { $('ver-salvas').textContent = `Salvas (${salvas.length})`; };
 
 function desenhar() {
   const lista = filtradas();
   contarSalvas();
-  $('lista').replaceChildren(...lista.slice(0, mostrar).map(cartao));
+  // As salvas ficam na ordem em que foram guardadas; para agrupar por dia, vão da mais nova para a mais antiga.
+  const ordenadas = lista.toSorted((x, y) => Date.parse(y.publicadaEm) - Date.parse(x.publicadaEm));
+  $('lista').replaceChildren(...porDia(ordenadas.slice(0, mostrar)));
   $('mais').hidden = lista.length <= mostrar;
   $('vazio').hidden = lista.length > 0;
   const vendoSalvas = $('ver-salvas').getAttribute('aria-pressed') === 'true';
@@ -97,6 +123,24 @@ function preencher(id, valores) {
   campo.value = [...campo.options].some((o) => o.value === atual) ? atual : '';
 }
 
+function preencherCategorias() {
+  const nomes = [...new Set(dados.noticias.map((n) => n.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  if (!nomes.includes(categoria)) categoria = '';
+  const focada = document.activeElement?.closest('#categorias') ? document.activeElement.textContent : null;
+  $('categorias').replaceChildren(...['', ...nomes].map((nome) => {
+    const botao = criar('button', nome || 'Todas', { type: 'button' });
+    botao.setAttribute('aria-pressed', nome === categoria);
+    botao.addEventListener('click', () => {
+      categoria = nome;
+      mostrar = POR_PAGINA;
+      for (const b of $('categorias').children) b.setAttribute('aria-pressed', b === botao);
+      desenhar();
+    });
+    return botao;
+  }));
+  [...$('categorias').children].find((b) => b.textContent === focada)?.focus();
+}
+
 async function carregar() {
   try {
     const resposta = await fetch('noticias.json', { cache: 'no-cache' });
@@ -104,7 +148,7 @@ async function carregar() {
     if (!resposta.ok) throw new Error(`resposta ${resposta.status}`);
     dados = await resposta.json();
     preencher('fonte', dados.noticias.map((n) => n.fonte));
-    preencher('categoria', dados.noticias.map((n) => n.categoria));
+    preencherCategorias();
     const fora = dados.fontes.filter((f) => f.foraDesde && Date.now() - Date.parse(f.foraDesde) > UM_DIA).map((f) => f.nome);
     $('situacao').textContent = `${plural(dados.noticias.length, 'notícia', 'notícias')}. Atualizado ${quando(dados.atualizadoEm)}.${fora.length ? ` Sem resposta há mais de um dia: ${fora.join(', ')}.` : ''}`;
     desenhar();
@@ -151,7 +195,7 @@ $('traduzir').addEventListener('click', async ({ currentTarget: botao }) => {
   desenhar();
 });
 
-for (const id of ['busca', 'fonte', 'categoria', 'idioma']) $(id).addEventListener('input', () => { mostrar = POR_PAGINA; desenhar(); });
+for (const id of ['busca', 'fonte', 'idioma']) $(id).addEventListener('input', () => { mostrar = POR_PAGINA; desenhar(); });
 $('ver-salvas').addEventListener('click', ({ currentTarget: botao }) => {
   botao.setAttribute('aria-pressed', botao.getAttribute('aria-pressed') !== 'true');
   mostrar = POR_PAGINA;
@@ -161,7 +205,7 @@ $('mais').addEventListener('click', () => {
   const primeira = mostrar;
   mostrar += POR_PAGINA;
   desenhar();
-  $('lista').children[primeira]?.querySelector('a')?.focus();
+  $('lista').querySelectorAll('li')[primeira]?.querySelector('a')?.focus();
 });
 // O botão de coleta só existe na versão local; no site publicado quem coleta é o GitHub.
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
