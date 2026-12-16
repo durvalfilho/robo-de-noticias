@@ -33,6 +33,10 @@ Edite o `feeds.json`:
 
 Intervalo, limites e dias guardados ficam no `config.json`.
 
+## Ler depois
+
+O botão **Salvar** guarda a notícia no próprio navegador, sem conta. **Salvas** mostra a lista, mesmo depois que a notícia sai da página.
+
 ## Notícias em inglês
 
 1. **Pelo navegador:** em navegadores com tradutor embutido, como o Chrome no computador, o botão **Traduzir** faz tudo sem custo.
