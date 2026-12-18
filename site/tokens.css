@@ -1,0 +1,37 @@
+/* Única fonte de cores, tamanhos e espaços. Explicação em docs/DESIGN-SYSTEM.md.
+   Cores: light-dark(tema claro, tema escuro). */
+:root {
+  color-scheme: light dark;
+
+  --cor-fundo: light-dark(#fffaf6, #0e0708);
+  --cor-superficie: light-dark(#f7ece5, #1b0e10);
+  --cor-superficie-forte: light-dark(#efdcd3, #2a1518);
+  --cor-linha: light-dark(#e6d0c7, #2e1a1c);
+  --cor-contorno: light-dark(#92746c, #8f6b6b);
+  --cor-texto: light-dark(#1e0b0c, #fbf3ec);
+  --cor-texto-apoio: light-dark(#694f4b, #b9a19d);
+  --cor-destaque: light-dark(#b80f15, #ff6f72);
+  --cor-sobre-destaque: light-dark(#ffffff, #1b0506);
+
+  --espaco-1: .25rem;
+  --espaco-2: .5rem;
+  --espaco-3: .75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2.5rem;
+
+  --letra-interface: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --letra-marca: ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
+  --texto-p: .875rem;
+  --texto-m: 1rem;
+  --texto-g: 1.1875rem;
+  --texto-xg: 1.625rem;
+
+  --canto-p: .375rem;
+  --canto-m: .625rem;
+  --canto-total: 99rem;
+  --alvo-de-toque: 2.75rem;
+  --largura-leitura: 46rem;
+}
+:root[data-tema='claro'] { color-scheme: light; }
+:root[data-tema='escuro'] { color-scheme: dark; }

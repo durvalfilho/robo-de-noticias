@@ -56,6 +56,10 @@ feeds.json → busca → filtro → junção sem repetir → tradução → tela
 - **Falhas isoladas:** se um site cai, os outros seguem. Se todos caem, as notícias anteriores ficam. A tela avisa quando uma fonte passa mais de um dia sem responder.
 - **Segurança:** nada que vem de um feed é tratado como HTML na tela.
 
+## Aparência
+
+Cores, tamanhos e espaços ficam em `site/tokens.css`. As decisões e as referências estão em [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md).
+
 ## Publicar de graça
 
 O GitHub Pages hospeda a tela, e o GitHub Actions coleta de hora em hora, sem criar commits. Em **Settings → Pages**, escolha **GitHub Actions** em "Source".
