@@ -29,3 +29,19 @@ test('o estilo usa só cores dos tokens, e todo token usado existe', () => {
   const definidos = new Set([...ler('tokens.css').matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
   for (const [, nome] of estilo.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(definidos.has(nome), `${nome} não existe`);
 });
+
+test('tokens.json, no formato W3C, tem os mesmos valores do tokens.css', () => {
+  const json = JSON.parse(ler('tokens.json'));
+  const css = ler('tokens.css');
+  for (const [nome, { claro, escuro }] of Object.entries(tokens)) {
+    assert.equal(json.cor[nome]?.$value, claro, `cor ${nome} (claro)`);
+    assert.equal(json.cor[nome].$extensions['io.github.durvalfilho'].escuro, escuro, `cor ${nome} (escuro)`);
+  }
+  const medidas = [...css.matchAll(/--(espaco|texto|canto)-([\w-]+): ([\d.]+)rem;/g)];
+  for (const [, grupo, nome, valor] of medidas) {
+    assert.deepEqual(json[grupo][nome]?.$value, { value: Number(valor), unit: 'rem' }, `${grupo}-${nome}`);
+  }
+  const total = (g) => Object.keys(json[g]).length;
+  assert.equal(total('cor'), Object.keys(tokens).length, 'cor sobrando no tokens.json');
+  assert.equal(total('espaco') + total('texto') + total('canto'), medidas.length, 'medida sobrando no tokens.json');
+});
