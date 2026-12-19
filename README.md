@@ -58,7 +58,7 @@ feeds.json → busca → filtro → junção sem repetir → tradução → tela
 
 ## Aparência
 
-Cores, tamanhos e espaços ficam em `site/tokens.css`. As decisões e as referências estão em [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md).
+Cores, tamanhos e espaços ficam em `site/tokens.css`. Os mesmos valores estão em `site/tokens.json`, no formato padrão do W3C, para ferramentas como o Figma. Um teste avisa se os dois ficarem diferentes. As decisões e as referências estão em [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md).
 
 ## Publicar de graça
 
