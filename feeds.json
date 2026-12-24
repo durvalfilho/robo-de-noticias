@@ -5,6 +5,7 @@
   { "nome": "DEV Brasil", "url": "https://dev.to/feed/tag/braziliandevs", "categoria": "Comunidade", "idioma": "pt", "ativo": true },
   { "nome": "Diolinux", "url": "https://diolinux.com.br/feed", "categoria": "Linux", "idioma": "pt", "ativo": true },
   { "nome": "Tecnoblog", "url": "https://tecnoblog.net/feed/", "categoria": "Tecnologia", "idioma": "pt", "ativo": true, "somente": ["programação", "programador", "desenvolvedor", "desenvolvedores", "código", "open source", "código aberto", "github", "linux", "api", "vulnerabilidade", "python", "javascript"] },
+  { "nome": "Alura", "url": "https://www.alura.com.br/artigos/rss", "categoria": "Desenvolvimento", "idioma": "pt", "ativo": true },
   { "nome": "Node.js", "url": "https://nodejs.org/en/feed/blog.xml", "categoria": "Ferramentas", "idioma": "en", "ativo": true },
   { "nome": "TypeScript", "url": "https://devblogs.microsoft.com/typescript/feed/", "categoria": "Ferramentas", "idioma": "en", "ativo": true },
   { "nome": "InfoMoney", "url": "https://www.infomoney.com.br/feed/", "categoria": "Negócios", "idioma": "pt", "ativo": false }
